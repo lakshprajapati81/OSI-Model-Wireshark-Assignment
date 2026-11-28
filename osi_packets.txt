@@ -1,0 +1,127 @@
+COMPUTER NETWORKING
+OSI MODEL – WIRESHARK PACKET ANALYSIS
+=====================================
+
+Gateway used in the lab: 192.168.1.1
+
+IMPORTANT
+---------
+This is a professionally formatted SAMPLE / STUDY TEMPLATE.
+The packet fields below illustrate protocol structure. They are not copied
+from a real Wireshark capture. Replace them with "Copy > All Visible Items"
+from the corresponding packets in osi_capture.pcapng before representing
+this document as actual packet evidence.
+
+
+============================================================
+1. ARP PACKET – ADDRESS RESOLUTION
+============================================================
+
+[OSI Layer 2 – Data Link Layer]
+Ethernet II
+    Destination: Broadcast (ff:ff:ff:ff:ff:ff)
+    Source: [Laptop network-interface MAC address]
+    Type: ARP (0x0806)
+
+[OSI Layer 2 – Data Link Layer]
+Address Resolution Protocol (request)
+    Hardware type: Ethernet (1)
+    Protocol type: IPv4 (0x0800)
+    Hardware size: 6
+    Protocol size: 4
+    Opcode: request (1)
+    Sender MAC address: [Laptop MAC address]
+    Sender IP address: [Laptop IPv4 address]
+    Target MAC address: 00:00:00:00:00:00
+    Target IP address: 192.168.1.1
+
+Purpose:
+The laptop broadcasts an ARP request to discover the MAC address associated
+with the default gateway IP address 192.168.1.1.
+
+
+============================================================
+2. ICMP PACKET – GATEWAY PING
+============================================================
+
+[OSI Layer 2 – Data Link Layer]
+Ethernet II
+    Destination: [Gateway MAC address]
+    Source: [Laptop network-interface MAC address]
+    Type: IPv4 (0x0800)
+
+[OSI Layer 3 – Network Layer]
+Internet Protocol Version 4 (IPv4)
+    Version: 4
+    Header Length: [From captured packet]
+    Time to Live: [From captured packet]
+    Protocol: ICMP (1)
+    Source Address: [Laptop IPv4 address]
+    Destination Address: 192.168.1.1
+
+[OSI Layer 3 – Network Layer]
+Internet Control Message Protocol
+    Type: 8 (Echo request) OR 0 (Echo reply)
+    Code: 0
+    Checksum: [From captured packet]
+    Identifier: [From captured packet]
+    Sequence Number: [From captured packet]
+
+Purpose:
+ICMP Echo Request and Echo Reply packets are used to test IP connectivity
+between the laptop and its default gateway.
+
+
+============================================================
+3. DNS PACKET – DOMAIN NAME RESOLUTION
+============================================================
+
+[OSI Layer 2 – Data Link Layer]
+Ethernet II
+    Destination: [Next-hop MAC address]
+    Source: [Laptop network-interface MAC address]
+    Type: IPv4 (0x0800)
+
+[OSI Layer 3 – Network Layer]
+Internet Protocol Version 4 (IPv4)
+    Protocol: UDP (17)
+    Source Address: [Laptop IPv4 address]
+    Destination Address: [DNS resolver IP address]
+
+[OSI Layer 4 – Transport Layer]
+User Datagram Protocol
+    Source Port: [Ephemeral port from captured packet]
+    Destination Port: 53 (DNS)
+    Length: [From captured packet]
+    Checksum: [From captured packet]
+
+[OSI Layer 7 – Application Layer]
+Domain Name System (query)
+    Transaction ID: [From captured packet]
+    Flags: [From captured packet]
+    Questions: 1
+    Queries:
+        Name: example.com
+        Type: A (Host Address)
+        Class: IN (Internet)
+
+Purpose:
+DNS translates the human-readable domain name example.com into an IP
+address. The actual DNS response may contain one or more address records.
+
+
+============================================================
+OSI LAYER QUICK REFERENCE
+============================================================
+
+Layer 7 – Application
+Layer 6 – Presentation
+Layer 5 – Session
+Layer 4 – Transport
+Layer 3 – Network
+Layer 2 – Data Link
+Layer 1 – Physical
+
+Note:
+OSI layer mapping is a conceptual model. Wireshark displays protocol
+dissectors; some protocols do not map perfectly to only one OSI layer.

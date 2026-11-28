@@ -1,0 +1,58 @@
+COMPUTER NETWORKING
+OSI MODEL – FAILED PING LAB PROOF
+=================================
+
+STATUS: SAMPLE / ILLUSTRATIVE FORMAT — NOT ACTUAL CAPTURE EVIDENCE
+
+Network Information
+-------------------
+Default Gateway : 192.168.1.1
+Local IPv4      : [Enter actual laptop IPv4 address]
+Subnet Mask     : [Enter actual subnet mask]
+Target IP       : [Enter a verified unused IP in the same subnet]
+
+Capture Configuration
+---------------------
+Wireshark Capture Filter:
+arp or icmp
+
+Command Format:
+ping -n 2 <unused-ip-address>
+
+Sample Terminal Output (illustrative only)
+-------------------------------------------
+Pinging [unused-ip-address] with 32 bytes of data:
+
+Reply from [laptop IPv4 address]: Destination host unreachable.
+Reply from [laptop IPv4 address]: Destination host unreachable.
+
+Ping statistics for [unused-ip-address]:
+    Packets: Sent = 2, Received = 2, Lost = 0 (0% loss)
+
+Note: Windows may show different counts or wording depending on the
+network and operating-system version. Use the actual terminal output
+for a real lab record.
+
+ARP Request Packet Count
+------------------------
+Actual number of ARP request packets: [COUNT FROM WIRESHARK]
+
+How to count:
+1. Open osi_failed_ping.pcapng in Wireshark.
+2. Apply display filter: arp.opcode == 1
+3. Count the displayed ARP request packets.
+4. Enter that observed count above.
+
+Observation
+-----------
+When the destination IP is unused on the local subnet, the laptop attempts
+to resolve its MAC address using ARP. If no device responds to the ARP
+requests, the laptop cannot deliver the ICMP Echo Request at Layer 2.
+Windows may then report "Destination host unreachable" from the local
+machine.
+
+Conclusion
+----------
+The experiment demonstrates that successful local IPv4 communication
+requires Layer 2 address resolution. Without a destination MAC address,
+the laptop cannot send the IP packet over the local Ethernet or Wi-Fi link.
