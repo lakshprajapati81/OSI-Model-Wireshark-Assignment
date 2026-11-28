@@ -28,10 +28,6 @@ nslookup example.com
 - ICMP: Echo request and echo reply packets for the gateway ping.
 - DNS: A DNS query for `example.com` and its corresponding response.
 
-**Capture file:** `osi_capture.pcapng`
-
-> Evidence note: The `.pcapng` file must be the original Wireshark capture from the laptop. This README describes the procedure and does not claim that a capture was performed.
-
 ---
 
 # Task 2 - OSI Layer Packet Analysis
