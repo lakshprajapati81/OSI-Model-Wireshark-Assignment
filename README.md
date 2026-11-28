@@ -82,10 +82,929 @@ The proof document records:
 
 ---
 
-# Conclusion
+# Day 2 – TCP/IP Packet Capture and Header Analysis
 
-This assignment covers the practical relationship between the OSI model and packet-level network communication. It explains how ARP performs local address resolution, how ICMP supports connectivity testing, and how DNS resolves domain names. Wireshark provides packet-level visibility for analyzing these protocols.
+## 📌 Assignment Overview
+This assignment focuses on understanding the TCP/IP protocol suite through packet capturing and header analysis using Wireshark.
 
----
+## 🎯 Assignment Tasks
 
-**Submission contents:** `README.md`, `osi_capture.pcapng`, `osi_packets.txt`, `osi_failed_ping.pcapng`, and `osi_lab_proof.txt`.
+### Task 1: TCP Packet Capture
+- Capture one TCP connection attempt from the laptop to its own default gateway.
+- Use the specified Wireshark capture filter.
+- Execute the HTTP HEAD request using curl.
+- Save the captured packets as `tcpip_tcp.pcapng`.
+
+**Command:**
+```cmd
+curl.exe -I http://<gateway-ip>
+```
+
+### Task 2: UDP DNS Packet Capture
+- Capture one DNS exchange over UDP.
+- Use the UDP port 53 capture filter.
+- Execute an AAAA DNS query for example.com.
+- Save the captured packets as `tcpip_udp.pcapng`.
+
+**Command:**
+```cmd
+nslookup -type=AAAA example.com
+```
+
+### Task 3: TCP/IP Header Analysis
+Analyze the first TCP SYN packet and DNS query packet using Wireshark display filters.
+
+**TCP SYN Filter:**
+```text
+tcp.flags.syn == 1 && tcp.flags.ack == 0
+```
+
+**DNS Query Filter:**
+```text
+dns.flags.response == 0
+```
+
+Identify the following details:
+- Source and destination MAC addresses
+- Source and destination IP addresses
+- TTL value
+- Source and destination port numbers
+- TCP flags
+- DNS query details
+
+Organize the packet-header information according to the four TCP/IP layers:
+1. Network Access
+2. Internet
+3. Transport
+4. Application
+
+# Day 3 – IPv4 Static Addressing and IPv6 Configuration
+
+## 📌 Assignment Overview
+This assignment focuses on IPv4 static IP configuration, subnet calculations, IPv6 address assignment, and restoring DHCP settings using Windows Command Prompt and Netsh commands.
+
+## 🎯 Assignment Tasks
+
+### Task 1: Static IPv4 Address Configuration
+- Connect the laptop to a personal mobile hotspot.
+- Identify the IPv4 subnet mask and default gateway using `ipconfig`.
+- Find the network adapter name.
+- Assign a free static IPv4 address from the same subnet.
+- Verify the configuration by pinging the hotspot gateway.
+- Save commands and output in `static_ip_proof.txt`.
+
+**Commands:**
+```cmd
+ipconfig
+netsh interface show interface
+netsh interface ip set address name="Wi-Fi" static <ip> <mask> <gateway>
+ping <gateway>
+```
+
+### Task 2: Subnet Calculation and Verification
+Calculate the following details from the hotspot subnet mask:
+
+- CIDR prefix
+- Network address
+- Broadcast address
+- First usable host address
+- Last usable host address
+- Total usable host count
+
+**Formula:**
+```text
+Usable Hosts = 2^(Host Bits) - 2
+```
+
+- Assign the highest usable host address that is not the gateway.
+- Ping the hotspot gateway to verify connectivity.
+- Append the subnet calculation and ping output to `static_ip_proof.txt`.
+
+### Task 3: IPv6 Address Configuration
+- Add an IPv6 documentation address to the same network adapter.
+- Use the `/64` prefix length.
+- Verify the IPv6 address alongside the link-local `fe80::` address using `ipconfig`.
+- Ping the newly assigned IPv6 address.
+
+**Commands:**
+```cmd
+netsh interface ipv6 add address "Wi-Fi" 2001:db8:3::<number>/64
+ipconfig
+ping -6 2001:db8:3::<number>
+```
+
+**Note:** The `2001:db8::/32` IPv6 range is reserved for documentation and is not intended for public internet communication.
+
+### Task 4: Restore DHCP and Remove IPv6 Address
+- Return the IPv4 configuration to DHCP.
+- Remove the manually assigned IPv6 address.
+- Verify that the laptop receives an IPv4 address automatically.
+- Confirm connectivity by pinging the hotspot gateway.
+- Append the final command outputs to `static_ip_proof.txt`.
+
+**Commands:**
+```cmd
+netsh interface ip set address name="Wi-Fi" dhcp
+netsh interface ipv6 delete address "Wi-Fi" 2001:db8:3::<number>
+ipconfig
+ping <gateway>
+```
+# Day 4 – Subnetting and Network Segmentation Using Cisco Packet Tracer
+
+## 📌 Assignment Overview
+This assignment focuses on IPv4 subnetting, IP address allocation, network segmentation, and connectivity testing using Cisco Packet Tracer for a fictional retail chain named **Sai Kirana Mart**.
+
+## 🎯 Assignment Tasks
+
+### Task 1: Network Topology Creation
+- Create a Packet Tracer project named `kirana_subnets.pkt`.
+- Build a network topology for Sai Kirana Mart.
+- Add one Cisco 2960 switch named `SW-KIRANA`.
+- Add eight PCs representing the head office and three branches.
+- Connect all PCs to switch ports Fa0/1 to Fa0/8 in the specified order.
+- Rename all devices using the Config tab.
+- Keep the switch at its default configuration.
+
+**Network Devices:**
+- 1 × Cisco 2960 Switch
+- 8 × PCs
+
+**Device Names:**
+```text
+SW-KIRANA
+
+HO-PC1
+HO-PC2
+B1-PC1
+B1-PC2
+B2-PC1
+B2-PC2
+B3-PC1
+B3-PC2
+```
+
+### Task 2: IPv4 Subnetting and IP Address Allocation
+
+Divide the network `192.168.50.0/24` into four equal subnets for:
+
+1. Head Office
+2. Branch 1
+3. Branch 2
+4. Branch 3
+
+**Subnetting Details:**
+
+- Original Network: `192.168.50.0/24`
+- Required Subnets: 4
+- New Subnet Mask: `255.255.255.192`
+- CIDR Prefix: `/26`
+- Block Size: 64
+
+**IP Address Allocation:**
+- PC1 of each site receives the first usable host address.
+- PC2 of each site receives the last usable host address.
+- Configure IP addresses and subnet masks through Desktop → IP Configuration.
+- Leave the default gateway blank.
+
+### Task 3: Connectivity Testing and Proof
+
+Perform the following connectivity tests using PC Command Prompt in Packet Tracer.
+
+**Same-Site Connectivity:**
+- HO-PC1 ↔ HO-PC2
+- B1-PC1 ↔ B1-PC2
+- B2-PC1 ↔ B2-PC2
+- B3-PC1 ↔ B3-PC2
+
+All four pairs must successfully communicate.
+
+**Inter-Subnet Connectivity:**
+
+From HO-PC1, test connectivity to:
+- B1-PC1
+- B2-PC1
+- B3-PC1
+
+These ping requests must fail because the subnets are separate and no router is configured.
+
+## 📊 Subnet Addressing Table
+
+| Site | Network Address | Subnet Mask | First Host | Last Host | Broadcast |
+|---|---|---|---|---|---|
+| Head Office | 192.168.50.0/26 | 255.255.255.192 | 192.168.50.1 | 192.168.50.62 | 192.168.50.63 |
+| Branch 1 | 192.168.50.64/26 | 255.255.255.192 | 192.168.50.65 | 192.168.50.126 | 192.168.50.127 |
+| Branch 2 | 192.168.50.128/26 | 255.255.255.192 | 192.168.50.129 | 192.168.50.190 | 192.168.50.191 |
+| Branch 3 | 192.168.50.192/26 | 255.255.255.192 | 192.168.50.193 | 192.168.50.254 | 192.168.50.255 |
+
+# Day 5 – LAN Connectivity and Network Diagnostics
+
+## 📌 Assignment Overview
+This assignment focuses on testing LAN connectivity, measuring network performance, tracing network routes, and analyzing DNS records using Windows Command Prompt.
+
+## 🎯 Assignment Tasks
+
+### Task 1: LAN Connectivity Testing
+Test network connectivity layer by layer using the ping command.
+
+Perform the following tests:
+- Ping the loopback address (`127.0.0.1`).
+- Ping your laptop's own IPv4 address.
+- Ping the default gateway.
+- Ping `example.com`.
+
+**Commands:**
+```cmd
+ping -n 4 127.0.0.1
+ping -n 4 <your-ip-address>
+ping -n 4 <default-gateway>
+ping -n 4 example.com
+```
+
+Save all commands and their outputs in `netcheck_report.txt`.
+
+### Task 2: Round-Trip Time and Packet Loss Analysis
+Measure network performance by sending 30 ping requests to the default gateway and example.com.
+
+**Commands:**
+```cmd
+ping -n 30 <default-gateway>
+ping -n 30 example.com
+```
+
+Record the following statistics:
+- Packets sent
+- Packets received
+- Packet loss percentage
+- Minimum round-trip time
+- Maximum round-trip time
+- Average round-trip time (milliseconds)
+
+Add both summary blocks and the packet loss percentage and average time to `netcheck_report.txt`.
+
+### Task 3: Traceroute Analysis
+Trace the network route from the laptop to example.com and the default gateway.
+
+**Commands:**
+```cmd
+tracert -d example.com
+tracert -d <default-gateway>
+```
+
+Record:
+- Default gateway IP address.
+- Hop numbers.
+- Response times.
+- IP addresses of responding routers.
+- Any hops showing request timeouts (`* * *`).
+
+Add both traceroute outputs to `netcheck_report.txt`.
+
+### Task 4: DNS Record Analysis
+Use nslookup to query different DNS record types for `example.com`.
+
+**Commands:**
+```cmd
+nslookup -type=A example.com
+nslookup -type=AAAA example.com
+nslookup -type=NS example.com
+```
+
+Record the DNS server used and the returned DNS records.
+
+Add all commands and outputs to `netcheck_report.txt`.
+
+# Day 6 – Network Devices and Hub vs Switch Analysis Using Cisco Packet Tracer
+
+## 📌 Assignment Overview
+This assignment focuses on understanding network devices, configuring wired and wireless networks, analyzing hub and switch communication, and examining network device information using Cisco Packet Tracer.
+
+The network is designed for a fictional CBSE school named **Shree Vidya Mandir**.
+
+## 🎯 Assignment Tasks
+
+### Task 1: Network Topology Creation
+- Create a Packet Tracer project named `school_devices.pkt`.
+- Add one Cisco 2960 switch named `SW-LAB`.
+- Add three Lab PCs and connect them to switch ports Fa0/1 to Fa0/3.
+- Add one Hub-PT named `HUB-STAFF`.
+- Connect three Staff PCs to the hub.
+- Add one Cisco 2911 router named `RTR-SCHOOL`.
+- Connect the router's Gi0/0 interface to SW-LAB Fa0/24.
+- Configure the specified IP addresses and subnet masks.
+- Leave the router unconfigured.
+
+**Network Devices:**
+- 1 × Cisco 2960 Switch
+- 1 × Hub-PT
+- 1 × Cisco 2911 Router
+- 6 × PCs
+
+**Device Names:**
+```text
+SW-LAB
+HUB-STAFF
+RTR-SCHOOL
+
+LAB-PC1
+LAB-PC2
+LAB-PC3
+
+STAFF-PC1
+STAFF-PC2
+STAFF-PC3
+```
+
+**IP Address Allocation:**
+
+| Device | IP Address | Subnet Mask |
+|---|---|---|
+| LAB-PC1 | 192.168.60.11 | 255.255.255.0 |
+| LAB-PC2 | 192.168.60.12 | 255.255.255.0 |
+| LAB-PC3 | 192.168.60.13 | 255.255.255.0 |
+| STAFF-PC1 | 192.168.60.21 | 255.255.255.0 |
+| STAFF-PC2 | 192.168.60.22 | 255.255.255.0 |
+| STAFF-PC3 | 192.168.60.23 | 255.255.255.0 |
+
+### Task 2: Hub vs Switch Simulation Analysis
+Capture Simulation-mode evidence to understand how hubs and switches forward network frames.
+
+**Hub Testing:**
+- Ping STAFF-PC1 to STAFF-PC2.
+- Observe how the hub repeats incoming frames to all its other ports.
+- Capture the ICMP event list in Simulation mode.
+
+**Switch Testing:**
+- First ping LAB-PC1 to LAB-PC2 in Realtime mode to allow the switch to learn MAC addresses.
+- Switch to Simulation mode.
+- Observe how the switch forwards a known unicast frame only to its destination port.
+- Filter the event list to ICMP.
+
+
+### Task 3: Wireless Access Point Configuration
+- Add an Access Point (AP-PT) named `AP-CLASS`.
+- Connect it to SW-LAB Fa0/4.
+- Configure the wireless network with the following settings.
+
+**Wireless Configuration:**
+
+| Setting | Value |
+|---|---|
+| SSID | shree_class |
+| Security | WPA2-PSK |
+| Passphrase | Tops@Lab123 |
+| Device Name | AP-CLASS |
+
+- Add a Smartphone-PT named `TEACHER-PHONE`.
+- Connect the smartphone to the wireless
+
+  # Day 2 – Network Topologies Using Cisco Packet Tracer
+
+## 📌 Assignment Overview
+This assignment focuses on designing and analyzing different network topologies using Cisco Packet Tracer. It includes Star, Bus, Ring, and Full Mesh topologies, along with connectivity testing and cable failure analysis.
+
+The network is designed for a fictional coaching institute named **Gyan Setu Classes**.
+
+## 🎯 Assignment Tasks
+
+### Task 1: Star Topology Configuration
+- Create a Packet Tracer file named `coaching_topologies.pkt`.
+- Add one Cisco 2960 switch named `SW-STAR`.
+- Connect four PCs to switch ports Fa0/1 to Fa0/4.
+- Assign IP addresses and subnet masks to all PCs.
+- Verify connectivity by pinging every other PC.
+- Keep the switch at its default configuration.
+
+**Network Devices:**
+- 1 × Cisco 2960 Switch
+- 4 × PCs
+
+**Device Names:**
+```text
+SW-STAR
+
+STAR-PC1
+STAR-PC2
+STAR-PC3
+STAR-PC4
+```
+
+**IP Address Allocation:**
+
+| Device | IP Address | Subnet Mask |
+|---|---|---|
+| STAR-PC1 | 192.168.70.11 | 255.255.255.0 |
+| STAR-PC2 | 192.168.70.12 | 255.255.255.0 |
+| STAR-PC3 | 192.168.70.13 | 255.255.255.0 |
+| STAR-PC4 | 192.168.70.14 | 255.255.255.0 |
+
+### Task 2: Bus Topology Configuration
+- Add three Hub-PT devices named `HUB-A`, `HUB-B`, and `HUB-C`.
+- Connect all three hubs in a line using copper crossover cables.
+- Connect one PC to each hub using straight-through cables.
+- Configure the specified IP addresses and subnet masks.
+- Verify connectivity by pinging BUS-PC1 to BUS-PC3.
+
+**Network Devices:**
+- 3 × Hub-PT
+- 3 × PCs
+
+**Device Names:**
+```text
+HUB-A
+HUB-B
+HUB-C
+
+BUS-PC1
+BUS-PC2
+BUS-PC3
+```
+
+**IP Address Allocation:**
+
+| Device | IP Address | Subnet Mask |
+|---|---|---|
+| BUS-PC1 | 192.168.71.11 | 255.255.255.0 |
+| BUS-PC2 | 192.168.71.12 | 255.255.255.0 |
+| BUS-PC3 | 192.168.71.13 | 255.255.255.0 |
+
+### Task 3: Ring Topology Configuration
+- Add four Cisco 2960 switches named `SW-R1`, `SW-R2`, `SW-R3`, and `SW-R4`.
+- Connect the switches in a ring using GigabitEthernet interfaces Gi0/1 and Gi0/2.
+- Connect one PC to each switch using Fa0/1.
+- Assign the specified IP addresses and subnet masks.
+- Allow Spanning Tree Protocol (STP) to converge before testing connectivity.
+- Verify connectivity by pinging RING-PC1 to RING-PC3.
+- Do not change any switch settings.
+
+**Network Devices:**
+- 4 × Cisco 2960 Switches
+- 4 × PCs
+
+**Device Names:**
+```text
+SW-R1
+SW-R2
+SW-R3
+SW-R4
+
+RING-PC1
+RING-PC2
+RING-PC3
+RING-PC4
+```
+
+**IP Address Allocation:**
+
+| Device | IP Address | Subnet Mask |
+|---|---|---|
+| RING-PC1 | 192.168.72.11 | 255.255.255.0 |
+| RING-PC2 | 192.168.72.12 | 255.255.255.0 |
+| RING-PC3 | 192.168.72.13 | 255.255.255.0 |
+| RING-PC4 | 192.168.72.14 | 255.255.255.0 |
+
+### Task 4: Full Mesh Topology and Cable Failure Testing
+
+**Full Mesh Configuration:**
+- Add two diagonal connections to the existing ring topology.
+- Connect SW-R1 Fa0/2 to SW-R3 Fa0/2.
+- Connect SW-R2 Fa0/2 to SW-R4 Fa0/2.
+- Complete the full mesh topology without changing switch settings.
+
+**Cable Failure Testing:**
+
+Perform one cable failure test for each topology and restore the cable after each test.
+
+**Bus Topology:**
+- Disconnect the HUB-A to HUB-B connection.
+- Verify that BUS-PC1 cannot ping BUS-PC3.
+- Restore the connection.
+
+**Star Topology:**
+- Disconnect the STAR-PC4 cable.
+- Verify that STAR-PC1 can still ping STAR-PC2.
+- Restore the connection.
+
+**Ring / Full Mesh Topology:**
+- Disconnect the SW-R1 to SW-R2 connection.
+- Verify that RING-PC2 can still ping RING-PC4 through the alternative path.
+- Restore the connection.
+
+Record all connectivity and cable failure test results in `coaching_topologies_proof.txt`.
+
+# Day 3 – VLAN Configuration and Static Routing Using Cisco Packet Tracer
+
+## 📌 Assignment Overview
+This assignment focuses on configuring VLANs, assigning switch ports, implementing static routing, and establishing communication between separate networks using Cisco Packet Tracer.
+
+The network is designed for a fictional healthcare organization named **Lifeline Multispeciality Hospital**, consisting of a Main Building and a Lab Building.
+
+## 🎯 Assignment Tasks
+
+### Task 1: Hospital Network Topology Creation
+- Create a Packet Tracer file named `hospital_vlans_routes.pkt`.
+- Build the Main Building network using a Cisco 2960 switch named `SW-MAIN` and a Cisco 2911 router named `R-MAIN`.
+- Connect OPD and Billing PCs to their specified switch ports.
+- Build the Lab Building network using a Cisco 2960 switch named `SW-LAB` and a Cisco 2911 router named `R-LAB`.
+- Connect both routers using a copper crossover cable through their Gi0/1 interfaces.
+- Configure the specified IPv4 addresses and subnet masks.
+
+**Network Devices:**
+- 2 × Cisco 2960 Switches
+- 2 × Cisco 2911 Routers
+- 6 × PCs
+
+**Device Names:**
+```text
+SW-MAIN
+SW-LAB
+
+R-MAIN
+R-LAB
+
+OPD-PC1
+OPD-PC2
+BILL-PC1
+BILL-PC2
+LAB-PC1
+LAB-PC2
+```
+
+**IP Address Allocation:**
+
+| Device | IP Address | Subnet Mask | Default Gateway |
+|---|---|---|---|
+| OPD-PC1 | 192.168.10.11 | 255.255.255.0 | 192.168.10.1 |
+| OPD-PC2 | 192.168.10.12 | 255.255.255.0 | 192.168.10.1 |
+| BILL-PC1 | 192.168.20.11 | 255.255.255.0 | Not specified |
+| BILL-PC2 | 192.168.20.12 | 255.255.255.0 | Not specified |
+| LAB-PC1 | 192.168.30.11 | 255.255.255.0 | 192.168.30.1 |
+| LAB-PC2 | 192.168.30.12 | 255.255.255.0 | 192.168.30.1 |
+
+### Task 2: VLAN Configuration on SW-MAIN
+Create and configure two VLANs on the Main Building switch.
+
+**VLAN Details:**
+
+| VLAN ID | VLAN Name | Assigned Ports |
+|---|---|---|
+| 10 | OPD | Fa0/1, Fa0/2, Fa0/24 |
+| 20 | BILLING | Fa0/3, Fa0/4 |
+
+**Cisco IOS Commands:**
+```cisco
+enable
+configure terminal
+
+vlan 10
+name OPD
+exit
+
+vlan 20
+name BILLING
+exit
+
+interface range fa0/1-2
+switchport mode access
+switchport access vlan 10
+exit
+
+interface range fa0/3-4
+switchport mode access
+switchport access vlan 20
+exit
+
+interface fa0/24
+switchport mode access
+switchport access vlan 10
+exit
+
+end
+show vlan brief
+```
+
+- Verify VLAN membership using `show vlan brief`.
+- Keep all other unassigned switch ports in VLAN 1.
+- Do not configure trunk ports or inter-VLAN routing.
+
+### Task 3: Router Configuration and Static Routing
+
+Configure the two Cisco 2911 routers to establish communication between the OPD and Lab networks.
+
+**R-MAIN Configuration:**
+```cisco
+enable
+configure terminal
+
+interface gigabitEthernet 0/0
+ip address 192.168.10.1 255.255.255.0
+no shutdown
+exit
+
+interface gigabitEthernet 0/1
+ip address 10.0.0.1 255.255.255.252
+no shutdown
+exit
+
+ip route 192.168.30.0 255.255.255.0 10.0.0.2
+
+end
+```
+
+**R-LAB Configuration:**
+```cisco
+enable
+configure terminal
+
+interface gigabitEthernet 0/0
+ip address 192.168.30.1 255.255.255.0
+no shutdown
+exit
+
+interface gigabitEthernet 0/1
+ip address 10.0.0.2 255.255.255.252
+no shutdown
+exit
+
+ip route 192.168.10.0 255.255.255.0 10.0.0.1
+
+end
+```
+
+**Routing Details:**
+
+| Router | Interface | IP Address | Subnet Mask |
+|---|---|---|---|
+| R-MAIN | Gi0/0 | 192.168.10.1 | 255.255.255.0 |
+| R-MAIN | Gi0/1 | 10.0.0.1 | 255.255.255.252 |
+| R-LAB | Gi0/0 | 192.168.30.1 | 255.255.255.0 |
+| R-LAB | Gi0/1 | 10.0.0.2 | 255.255.255.252 |
+
+**Static Routing:**
+- R-MAIN routes traffic to the Lab network through `10.0.0.2`.
+- R-LAB routes traffic to the OPD network through `10.0.0.1`.
+- Use static routes only.
+- Do not enable dynamic routing protocols.
+
+### Task 4: Configuration Saving and Connectivity Testing
+
+**Save Device Configurations:**
+
+Execute the following command on all four network devices:
+
+```cisco
+copy running-config startup-config
+```
+
+**Successful Connectivity Tests:**
+
+From OPD-PC1, perform the following tests:
+
+```cmd
+ping 192.168.30.11
+ping 192.168.30.12
+```
+
+Both pings must succeed.
+
+**VLAN Isolation Tests:**
+
+From BILL-PC1, perform the following tests:
+
+```cmd
+ping 192.168.10.11
+ping 192.168.30.11
+```
+
+Both pings must fail because the Billing VLAN remains isolated without inter-VLAN routing.
+
+**Verification Commands:**
+
+On SW-MAIN:
+```cisco
+show vlan brief
+```
+
+On R-MAIN:
+```cisco
+show ip route
+```
+
+On R-LAB:
+```cisco
+show ip route
+```
+
+Record all ping results and command outputs in `hospital_proof.txt`.
+
+# Day 4 – Windows Firewall Configuration and Rule Management
+
+## 📌 Assignment Overview
+This assignment focuses on Windows Defender Firewall configuration, creating inbound and outbound firewall rules, controlling network traffic, blocking specific applications, and managing firewall policies using Windows Command Prompt.
+
+The network security scenario is designed for a fictional CA firm named **Navkar Tax Associates**, focusing on remote-staff network security.
+
+## 🎯 Assignment Tasks
+
+### Task 1: Blocking Outbound ICMPv4 Ping Traffic
+- Create an outbound firewall rule named `tops_block_ping_out`.
+- Configure the rule to block ICMPv4 echo requests.
+- Verify that ping requests to the default gateway fail.
+- Disable the created firewall rule.
+- Verify that ping connectivity works again.
+- Save all commands and outputs in `firewall_proof.txt`.
+
+**Firewall Rule Configuration:**
+```cmd
+netsh advfirewall firewall add rule name="tops_block_ping_out" dir=out action=block protocol=icmpv4:8,any
+```
+
+**Connectivity Testing:**
+```cmd
+ping <default-gateway>
+```
+
+**Disable Firewall Rule:**
+```cmd
+netsh advfirewall firewall set rule name="tops_block_ping_out" new enable=no
+```
+
+### Task 2: Blocking a Specific Application
+- Create an outbound firewall rule named `tops_block_nslookup_out`.
+- Configure the rule to block the `nslookup.exe` application.
+- Use its full executable path.
+- Verify that `nslookup example.com` fails.
+- Verify that ping to the default gateway still works.
+- Add both command outputs to `firewall_proof.txt`.
+
+**Firewall Rule Configuration:**
+```cmd
+netsh advfirewall firewall add rule name="tops_block_nslookup_out" dir=out action=block program="C:\Windows\System32\nslookup.exe" enable=yes
+```
+
+**Testing Commands:**
+```cmd
+nslookup example.com
+ping <default-gateway>
+```
+
+### Task 3: Allowing a Trusted Colleague's Incoming Ping
+- Connect your laptop and one helper's device to your personal mobile hotspot.
+- Identify the helper's IPv4 address using `ipconfig`.
+- First verify that the helper's ping to your laptop fails.
+- Create an inbound firewall rule named `tops_allow_ping_in`.
+- Allow ICMPv4 echo requests only from the helper's IP address.
+- Verify that the helper can successfully ping your laptop.
+- Record both test results in `firewall_proof.txt`.
+
+**Firewall Rule Configuration:**
+```cmd
+netsh advfirewall firewall add rule name="tops_allow_ping_in" dir=in action=allow protocol=icmpv4:8,any remoteip=<helper-ip> enable=yes
+```
+
+**Connectivity Testing:**
+```cmd
+ping <your-laptop-ip>
+```
+
+### Task 4: Firewall Policy Backup and Rule Cleanup
+
+**Export Firewall Policy:**
+
+Export the current Windows Firewall policy using:
+
+```cmd
+netsh advfirewall export "ca_firewall_backup.wfw"
+```
+
+**Verify the Three Firewall Rules:**
+```cmd
+netsh advfirewall firewall show rule name="tops_block_ping_out"
+
+netsh advfirewall firewall show rule name="tops_block_nslookup_out"
+
+netsh advfirewall firewall show rule name="tops_allow_ping_in"
+```
+
+**Delete the Three Firewall Rules:**
+```cmd
+netsh advfirewall firewall delete rule name="tops_block_ping_out"
+
+netsh advfirewall firewall delete rule name="tops_block_nslookup_out"
+
+netsh advfirewall firewall delete rule name="tops_allow_ping_in"
+```
+
+**Final Connectivity Verification:**
+```cmd
+ping <default-gateway>
+nslookup example.com
+```
+
+Confirm that ping and DNS lookup work again after removing the rules.
+
+# Day 5 – VLAN Configuration and Static Routing for Surat Silk House
+
+## Assignment Overview
+
+This assignment focuses on designing and configuring a network for a fictional textile showroom, **Surat Silk House**, using Cisco Packet Tracer.
+
+The network consists of a showroom and a warehouse connected through two routers. The `192.168.80.0/24` network is divided into four equal subnets for Billing, Staff, Warehouse, and spare use.
+
+## Assignment Tasks
+
+### Task 1: Network Topology and Subnetting
+
+Create the Packet Tracer file named `surat_textile.pkt`.
+
+**Showroom Network:**
+- 2960 Switch: `SW-SHOW`
+- Billing PCs: `BILL-PC1`, `BILL-PC2` connected to Fa0/1 and Fa0/2
+- Staff PC: `STAFF-PC1` connected to Fa0/3
+- Router: `R-SHOW`
+- Router Gi0/0 connected to switch Fa0/24
+
+**Warehouse Network:**
+- 2960 Switch: `SW-WARE`
+- Warehouse PCs: `WARE-PC1`, `WARE-PC2` connected to Fa0/1 and Fa0/2
+- Router: `R-WARE`
+- Router Gi0/0 connected to switch Fa0/24
+
+**Router Connection:**
+- Connect `R-SHOW` Gi0/1 to `R-WARE` Gi0/1 using a crossover cable.
+
+**Subnetting Requirements:**
+
+Divide `192.168.80.0/24` into four equal subnets using `/26` prefix length.
+
+| Network | Network Address | Usable Host Range | Broadcast Address |
+|---|---|---|---|
+| BILLING | 192.168.80.0/26 | 192.168.80.1 – 192.168.80.62 | 192.168.80.63 |
+| STAFF | 192.168.80.64/26 | 192.168.80.65 – 192.168.80.126 | 192.168.80.127 |
+| WAREHOUSE | 192.168.80.128/26 | 192.168.80.129 – 192.168.80.190 | 192.168.80.191 |
+| SPARE | 192.168.80.192/26 | 192.168.80.193 – 192.168.80.254 | 192.168.80.255 |
+
+**IP Address Allocation:**
+
+- PCs must use the first usable host address in their respective subnet.
+- LAN gateways must use the last usable host address.
+- Use the first four addresses of the spare block for the `/30` router-to-router link. Assign the lower usable address to `R-SHOW` and the higher usable address to `R-WARE`.
+
+### Task 2: VLAN Configuration on SW-SHOW
+
+Create and configure the following VLANs:
+
+| VLAN ID | VLAN Name | Assigned Ports |
+|---|---|---|
+| 10 | BILLING | Fa0/1, Fa0/2, Fa0/24 |
+| 20 | STAFF | Fa0/3 |
+
+Configure all assigned ports as access ports.
+
+**Verification Command:**
+
+```bash
+show vlan brief
+```
+
+**Constraints:**
+- Do not configure trunk ports.
+- Do not configure inter-VLAN routing.
+- Keep Billing and Staff networks isolated.
+
+### Task 3: Router Configuration and Static Routing
+
+Configure both routers with:
+
+- LAN gateway addresses on Gi0/0.
+- `/30` point-to-point addresses on Gi0/1.
+- One static route on each router to reach the remote LAN.
+
+**Static Routing Requirements:**
+
+- Configure a static route on `R-SHOW` to reach the Warehouse network through `R-WARE`'s link address.
+- Configure a static route on `R-WARE` to reach the Billing network through `R-SHOW`'s link address.
+- Use the `ip route` command only.
+- Do not enable any dynamic routing protocol.
+
+**Verification Command:**
+
+```bash
+show ip route
+```
+
+### Task 4: Network Testing and Documentation
+
+Save the configurations of all four network devices:
+
+- `SW-SHOW`
+- `SW-WARE`
+- `R-SHOW`
+- `R-WARE`
+
+Complete the following network tests:
+
+1. From `BILL-PC1`, successfully ping `WARE-PC1`.
+2. Run `tracert` from `BILL-PC1` to `WARE-PC1` and verify that both router addresses appear in the path.
+3. From `STAFF-PC1`, ping `BILL-PC1` and verify that it fails.
+4. From `STAFF-PC1`, ping `WARE-PC1` and verify that it fails.
+
